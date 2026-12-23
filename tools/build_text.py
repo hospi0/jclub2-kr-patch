@@ -1,10 +1,16 @@
 # -*- coding: utf-8 -*-
 """오버레이 글 넣기 → work/new/*. 제자리 우선, 넘치면 같은 파일의 빈 자리로 옮기고 포인터 고침"""
 import sys,pickle,collections,struct,re,os; sys.path[:0]=['tools','work']
-import tr,enc,real,names
+import tr,enc,real,names,tables
 from enc import enc as E,norm,W,lay,END
 R=pickle.load(open('work/ext.pkl','rb')); REP=[]
 def rd(f): return open('work/disc/'+f,'rb').read()
+tr.EX.update({k:v for k,v in tables.EXT.items() if k not in tr.EX and not tr.ko2(k,'')}); tr.EX.update({k:v for k,v in tables.NICK.items() if k not in tr.EX}); tr.EX.update({'野々村 芳和':'노노무라','佐々木 丈文':'사사키'})
+for _f,_l in tables.EXTRA.items():      # 추출이 건너뛴 묶음 첫 문장
+    _d=rd(_f); _b,_g=R[_f]
+    for _a in _l:
+        _x=_d[_a:_d.index(b'\0',_a)]; assert _x.decode('cp932') in tables.EXT and _a not in _g,(_f,hex(_a),_x)
+        _p=[i for i in range(0,len(_d)-3,4) if _d[i:i+4]==struct.pack('>I',_a+_b)]; assert _p; _g[_a]=(_x,_p)
 def layout(s,us,wf):
     """긴 글: s 원문, us 덩어리 번역 목록, wf 파일 최대 폭"""
     ls=s.split('\n'); m=max(W(l) for l in ls); n=len(ls)
@@ -13,6 +19,7 @@ def layout(s,us,wf):
     t=norm(us[0]) if us else ''
     for u in us[1:]:
         u=norm(u); t+=('' if t[-1:] in END else '\n')+u
+    if s.endswith('\n') and not t.endswith('\n'): t+='\n'      # 뒤에 다른 글이 이어 붙는 조각
     head=re.match(r'\n*',t)[0]; tail=re.search(r'\n*$',t)[0]; core=t.strip('\n')
     P=core.split('\n'); n0=max(1,n-len(head)-len(tail))
     if any('  ' in p or p.startswith(' ') for p in P): return t,W   # 손으로 맞춘 표
@@ -117,9 +124,10 @@ def town10(s):
             if len(q)<=5: return q
     return r[:-1] if len(r)==6 else None
 def build(f,pack=False):
-    d=rd(f); o=bytearray(d); n=collections.Counter(); prot=[]
+    d=rd(f); o=bytearray(d); n=collections.Counter(); prot=tables.apply(f,d,o,E); TB=list(prot)
     ros=rosters(f,d)
     for a,(s,c) in ros.items():
+        if any(x<=a<y for x,y in TB): continue
         L=len(s.encode('cp932')); c=min(c,cap(d,a,L,c+1)); t=name(s,c)
         if t is None: REP.append(('이름없음',f,hex(a),s)); prot.append((a,a+L)); continue
         b=E(t)
@@ -201,6 +209,12 @@ def build(f,pack=False):
             if len(b)>c: REP.append(('칸넘침',f,hex(a),s,t,c,len(b))); n['칸넘침']+=1; continue
             o[a:a+max(L,len(b))]=b.ljust(max(L,len(b)),b'\0'); n['칸']+=1
     if pack: n['꽉채움']=1
+    if f in R:      # 끝 대조: 가리키는 글이 다른 글에 덮이지 않았나
+        for a,(x,b,p) in S.items():
+            for i in p:
+                if (f,i)==('TITLE.BIN',0x47aac): continue
+                q=struct.unpack_from('>I',o,i)[0]-base
+                if o[q:q+len(b)+1]!=b+b'\0': REP.append(('덮임',f,hex(a),x.decode('cp932'),enc.dec(b),hex(q),bytes(o[q:q+len(b)]).hex())); n['덮임']+=1
     assert len(o)==len(d); return bytes(o),n
 if __name__=='__main__':
     sys.stdout.reconfigure(encoding='utf-8'); os.makedirs('work/new_t',exist_ok=True)
