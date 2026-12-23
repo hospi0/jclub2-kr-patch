@@ -1,7 +1,7 @@
 import sys,os,collections,importlib,pickle; sys.path[:0]=['tools','work']
 import gfxlib
 if __name__=='__main__':
-    for i in range(1,8): importlib.import_module(f'gfxspec{i}').run()
+    for i in range(1,9): importlib.import_module(f'gfxspec{i}').run()
     print(len(gfxlib.REC)); pickle.dump(gfxlib.REC,open('work/rec.pkl','wb'))
     s=collections.OrderedDict()
     for r in gfxlib.REC: s.setdefault(r[0],0); s[r[0]]+=1

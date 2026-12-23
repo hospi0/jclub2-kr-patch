@@ -81,7 +81,7 @@ def paint(P,box,text,bg=0,slant=0.18,align='c',edge=None,dark=None,fill=None,wg=
     Q=P.astype(int); Q[S]=dark; F=np.zeros(P.shape); 
     for i in range(HH):
         if 0<=Y+i<Hh: F[Y+i]=f[i]
-    U=np.array(sorted(set(used.tolist())|{dark}|{int(round(v)) for v in f})) if only is None else np.array(only)
+    U=np.array(sorted(set(used.tolist())|{dark}|({int(round(v)) for v in f} if isinstance(fill,(int,list)) else set()))) if only is None else np.array(only)
     L=(lambda v:np.asarray(v,float)) if lum is None else (lambda v:np.interp(np.asarray(v,float),np.arange(len(lum)),lum))
     t=A>0.16; al=np.clip((A-0.05)/0.72,0,1)**gamma
     under=np.where(S|(full==bg)&(bg==0),dark,full) if K else full if bg or bgimg is not None else np.full(P.shape,dark)

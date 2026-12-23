@@ -153,6 +153,7 @@ def band():
             row=I[y,x0:x1]
             if white: O[y,x0:x1]=row[np.isin(row,(0x90,0x91,0x92,0x93,0x94))][0] if np.isin(row,(0x90,0x91,0x92,0x93,0x94)).any() else {3:0x90}.get(y,0x90)
             else: g=row[(row>=0x81)&(row<=0x8f)]; g=g if len(g) else I[max(0,y-1)][(I[max(0,y-1)]>=0x81)&(I[max(0,y-1)]<=0x8f)]; g=g if len(g) else np.array([0x86]); O[y,x0:x1]=g[rng.randint(0,len(g),x1-x0)]
+        if not s: back(O,t,b); return               # 글자 끝 조각만 지움
         if not white or px:
             im=Image.new('1',(20,24)); ImageDraw.Draw(im).text((3,3),s,font=CF,fill=1); q=np.asarray(im); bb=bbox(q); q=q[bb[1]:bb[3],bb[0]:bb[2]]; h_,w_=q.shape; yy=15-h_-(1 if h_<12 else 0); xx=x0+max(0,(8-w_)//2); Q=np.zeros(I.shape,bool); Q[yy:yy+h_,xx:xx+w_]=q
             sh=kdraw.shift(Q,0,1)&~Q; sh[:,:x0]=False; sh[:,x1:]=False; O[sh]=0x7e if white else 0x9c; O[Q]=0x9e if white else 0x98; LOG.append((s,w_,h_)); back(O,t,b); return
@@ -162,11 +163,12 @@ def band():
     one([33],[51],0,8,'월',y0=1); one([35],[53],0,8,'주',y0=1)
     one([113,114],[116,117],0,8,'전',y0=1); one([113,114],[116,117],8,16,'반',y0=1); D[:]=N
     one([119,120],[121,122],0,8,'후',y0=1); one([119,120],[121,122],8,16,'반',y0=1); D[:]=N
+    one([113,114,115],[116,117,118],16,19,''); D[:]=N      # 半 의 오른쪽 끝(셋째 칸)
     one([165,166],[167,168],0,16,'억',True,y0=3,y1=15); one([39,40,41,42],[57,58,59,60],9,18,'만',True,y0=3,y1=15,px=True); one([39,40,41,42],[57,58,59,60],18,27,'엔',True,y0=3,y1=15,px=True)
     D0=np.frombuffer(data('B_MONTH.BIN')[A0:A0+64*176],np.uint8).reshape(-1,8,8)
     for i in range(176):
         if (N[i]!=D0[i]).any(): assert i not in(39,57),i; rawrec('B_MONTH.BIN',A0+i*64,N[i].astype(np.uint8).tobytes(),8,8)
-    PV.append(('띠',*[np.concatenate([np.concatenate([P[X[i]] for i in r],1) for r in([29,30,95,33,95,35,119,120,113,114,39,165,166,39,40,41,42],[47,48,96,51,96,53,121,122,116,117,57,167,168,57,58,59,60])]) for X in(D0,N)]))
+    PV.append(('띠',*[np.concatenate([np.concatenate([P[X[i]] for i in r],1) for r in([29,30,95,33,95,35,119,120,115,113,114,115,39,165,166,39,40,41,42],[47,48,96,51,96,53,121,122,118,116,117,118,57,167,168,57,58,59,60])]) for X in(D0,N)]))
 def town():
     GRP[0]='도시 정보'
     for k in(777,813):
