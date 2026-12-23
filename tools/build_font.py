@@ -1,13 +1,16 @@
 # -*- coding: utf-8 -*-
-"""ZENFONT.BIN(16×16 1비트) = Galmuri14 가로 1점 두껍게 · ETC_MDL.BIN(12×12 1비트 이어 붙임) = Galmuri11"""
+"""ZENFONT.BIN(16×16 1비트, 게임이 12×12 로 줄여 찍음) = 줄인 뒤 Galmuri11 이 그대로 나오는 그림 · ETC_MDL.BIN(12×12 1비트 이어 붙임) = Galmuri11"""
 import sys; sys.path[:0]=['tools']
 import numpy as np, enc
 from PIL import Image,ImageDraw,ImageFont
 G='C:/claude/utils/font/Galmuri-v2.40.3/'
-F14=ImageFont.truetype(G+'Galmuri14.ttf',15); F11=ImageFont.truetype(G+'Galmuri11.ttf',12)
-def g14(c):
-    im=Image.new('L',(16,16)); d=ImageDraw.Draw(im); d.fontmode='1'; l,t,r,b=F14.getbbox(c,anchor='ls')
-    d.text(((16-(r-l))//2-l,14),c,fill=255,font=F14,anchor='ls'); a=np.array(im)>127; b=a.copy(); b[:,1:]|=a[:,:-1]; return b
+F11=ImageFont.truetype(G+'Galmuri11.ttf',12)
+def g16(a):
+    """12×12 그림 a 를 게임의 16→12 줄임(4×4 합 ≥8, tools/build_aa.py)에 넣으면 a 가 그대로 나오는 16×16"""
+    k=[0,1,1,2]; ix=[q*3+j for q in range(4) for j in k]; return a[np.ix_(ix,ix)]
+def shrink(z):
+    """게임 줄임 흉내 → 12×12 참/거짓"""
+    return np.kron(np.asarray(z,int),np.ones((3,3),int)).reshape(12,4,12,4).sum((1,3))>=8
 def g11(c):
     im=Image.new('L',(12,12)); d=ImageDraw.Draw(im); d.fontmode='1'; d.text((0,11),c,fill=255,font=F11,anchor='ls'); return np.array(im)>127
 def zoff(L,T):
@@ -22,8 +25,11 @@ if __name__=='__main__':
     zo=bytes(z)
     for c in enc.M:
         L,T=enc.enc(c); o=zoff(L,T); assert o not in seen and o+32<=len(z) and T not in(0x7f,); seen.add(o)
-        a=g14(c); assert a.any(),c; assert not(a[0].any() and a[15].any()); z[o:o+32]=np.packbits(a,axis=1).tobytes()
+        t=g11(c); a=g16(t); assert t.any() and (shrink(a)==t).all(),c; z[o:o+32]=np.packbits(a,axis=1).tobytes()
         q=B+(lin(L,T)-lin(0x88,0x9f))*18; assert B<=q<=0x48b0e-18; e[q:q+18]=np.packbits(g11(c).ravel()).tobytes()
+    for c in '０１２３４５６７８９ＡＢＣＤＥＦＧＨＩＪＫＬＭＮＯＰＱＲＳＴＵＶＷＸＹＺａｂｃｄｅｆｇｈｉｊｋｌｍｎｏｐｑｒｓｔｕｖｗｘｙｚ！？％（）':     # 전각 영숫자도 같은 글꼴, 칸 가운데
+        a=g11(chr(ord(c)-0xfee0)); w=np.flatnonzero(a.any(0)); t=np.zeros((12,12),bool); n=w[-1]-w[0]+1; x=(12-n)//2; t[:,x:x+n]=a[:,w[0]:w[-1]+1]
+        o=zoff(*c.encode('cp932')); a=g16(t); assert o not in seen and (shrink(a)==t).all(); z[o:o+32]=np.packbits(a,axis=1).tobytes()
     open('work/new_t/ZENFONT.BIN','wb').write(z); open('work/new_t/ETC_MDL.BIN','wb').write(e); print('글자',len(seen))
     def show(t):
         r=[]

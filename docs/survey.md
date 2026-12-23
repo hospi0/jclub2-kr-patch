@@ -54,3 +54,10 @@
 - 이름 뒤 괄호 조사 20문장은 조사 없는 문장으로 바꿈(하스피 지시). 새 문장도 괄호 조사 금지.
 - 일부러 남긴 원문: NAME.BIN 금지어, 저장 파일용 클럽 약칭(반각 5자), BUTL.BIN(저장 관리), STAFF.BIN.
 - 실기에서 볼 곳: 라이벌 클럽 정해지는 장면, 스폰서 계약, 협상 화면, 일정표 설명, 득점 순위.
+
+## 4판 (2026-12-23 밤) — 글자 회색 얼룩·빠진 지방 이름
+- 글자 = 16×16 1비트 → 48×48 로 늘림(0x06040B6C) → 4×4 합 0~16 으로 12×12 줄임(0x06040AEC) → 회색 단계 색표. 획이 칸 경계에 걸리면 회색. 같은 함수가 59개 파일.
+- 고침: `tools/build_aa.py`(합 ≥8 이면 흰색, 아니면 0) + `tools/build_font.py`(줄인 뒤 Galmuri11 이 그대로 나오는 16×16 역산, 전각 영숫자도). 검산 = work/aa_test.py(SH2 흉내, 2,352자 다름 0).
+- 빌드 순서: build_text → build_font → build_live → **build_aa** → build_gfx → check_tables → build_disc → make_dist.
+- 묶음 맨 앞 글 누락(앞 코드와 붙어 추출이 건너뜀): 홋카이도(TOWNSEL·DRAFT_E·SP_EVENT)·한 달 지시(PRACTICE). 전수 = `tools/leftover.py`(번역된 글 옆에 남은 원문). 지방 이름 中国 = 츄고쿠(나라 중국과 구분, tables.REGION).
+- F: 설치 패치md5 E1B04654C9CE732618D376A8F0C0A247 · zip D3B4D6324FE8A31B1DE3ACA0A691CDB0 (실기 확인 전)

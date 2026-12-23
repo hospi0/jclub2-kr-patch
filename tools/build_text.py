@@ -47,7 +47,7 @@ FIXW={}
 def filew(f):
     g=R[f][1]; w=[max(W(l) for l in x.decode('cp932').split('\n')) for x,_ in g.values() if b'\n' in x]
     w=[x for x in w if x<=44]; return max(w+[34])
-KN=re.compile(r'[ぁ-んァ-ヶーｦ-ﾟ・･ .Ａ-Ｚ一-龥Α-Ωа-яЁ-Я]+')
+KN=re.compile(r'[ぁ-んァ-ヶーｦ-ﾟ・･ .Ａ-Ｚ一-龥Α-Ωа-яЁ-Я々]+')
 def name(s,mx):
     """명단 이름 → 한글(바이트 ≤mx)"""
     t=s.strip(' ・･')
@@ -149,7 +149,7 @@ def build(f,pack=False):
         allb={a:len(x) for a,(x,_) in g.items()}
         for a,(x,p) in g.items():
             if inp(a): continue
-            s=x.decode('cp932'); t=text(s,f,wf)
+            s=x.decode('cp932'); t=tables.REGION.get((f,a)) or text(s,f,wf)
             if t is not None and t!=s: S[a]=(x,E(t),[q for q in p])
         un=[(a,a+L) for a,L in allb.items() if a not in S]
         msites=sorted(a for ff,a,L,s in real.C if ff==f and a not in allb and not inp(a,L) and not any(q<a<=q+allb[q] for q in allb))
@@ -166,7 +166,7 @@ def build(f,pack=False):
             sub=[q for q in allb if a<q<a+len(x)]                      # 안쪽을 가리키는 다른 문자열
             sup=[q for q in allb if q<a<q+allb[q]]
             while e%4 and e<len(d) and d[e] in(0,0xff) and e not in allb: e+=1
-            fixed=any(a+len(x)<m<=a+len(x)+64 for m in msites)
+            fixed=any(a+len(x)<m<=a+len(x)+64 for m in msites) and (f,a) not in tables.MOVABLE
             room=e-a
             if sub: room=min(sub)-a if len(b)+1>min(sub)-a else room
             if not(pack and not fixed) and len(b)+1<=e-a and not sub and not sup:
