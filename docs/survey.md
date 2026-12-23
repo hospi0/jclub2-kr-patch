@@ -58,6 +58,11 @@
 ## 4판 (2026-12-23 밤) — 글자 회색 얼룩·빠진 지방 이름
 - 글자 = 16×16 1비트 → 48×48 로 늘림(0x06040B6C) → 4×4 합 0~16 으로 12×12 줄임(0x06040AEC) → 회색 단계 색표. 획이 칸 경계에 걸리면 회색. 같은 함수가 59개 파일.
 - 고침: `tools/build_aa.py`(합 ≥8 이면 흰색, 아니면 0) + `tools/build_font.py`(줄인 뒤 Galmuri11 이 그대로 나오는 16×16 역산, 전각 영숫자도). 검산 = work/aa_test.py(SH2 흉내, 2,352자 다름 0).
-- 빌드 순서: build_text → build_font → build_live → **build_aa** → build_gfx → check_tables → build_disc → make_dist.
+- 빌드 순서: build_text → build_font → build_live → **build_aa** → **build_unit** → build_gfx → check_tables → build_disc → make_dist.
 - 묶음 맨 앞 글 누락(앞 코드와 붙어 추출이 건너뜀): 홋카이도(TOWNSEL·DRAFT_E·SP_EVENT)·한 달 지시(PRACTICE). 전수 = `tools/leftover.py`(번역된 글 옆에 남은 원문). 지방 이름 中国 = 츄고쿠(나라 중국과 구분, tables.REGION).
 - F: 설치 패치md5 E1B04654C9CE732618D376A8F0C0A247 · zip D3B4D6324FE8A31B1DE3ACA0A691CDB0 (실기 확인 전)
+
+## 5판 (2026-12-23 밤) — «3껌엔»·강우량 찌꺼기
+- 금액 형식 함수(13개 파일)와 MNGCHG 가 億·万·兆 를 `mov #앞바이트 / mov.b / mov #뒷바이트 / mov.b` 로 한 바이트씩 찍음 → 문자열·상수 검색에 안 걸림. 그 한자 자리에 한글(껌·춰)이 배정돼 엉뚱한 글자. 고침 = `tools/build_unit.py`(14파일 66곳 → 억·만·조). 순서: build_aa 다음, build_gfx 앞.
+- 도시 그림 «연간 강우량/기온»: 콜론을 지키려던 세로 띠(157~186열)가 아래 줄까지 걸쳐 원문이 남음 → 66행까지만. «만명»은 숫자와 안 붙게 188열부터.
+- F: 설치 패치md5 E6DA99CD37D9C9E582F83E53D51476C2 · zip 4592DF466BE440A884623CDD7203FAE0 (실기 확인 전)
