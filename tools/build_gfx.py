@@ -60,3 +60,4 @@ if __name__=='__main__':
     P=[subprocess.Popen([sys.executable,__file__,str(i),'10']) for i in range(10)]; r=[p.wait() for p in P]; assert not any(r),r
     for f in os.listdir('work/new_t'): assert os.path.exists('work/new/'+f),f
     print('끝',len(os.listdir('work/new')))
+    subprocess.check_call([sys.executable,"tools/twin.py"])   # SCH2.DAT = SCH.DAT

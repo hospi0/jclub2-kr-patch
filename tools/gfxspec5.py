@@ -33,7 +33,7 @@ def run():
     auto('SISETU02.BIN',0x23534,72,17,'연습장 증설',**S); auto('SISETU02.BIN',0x23798,72,17,'오피스로',align='l',**S)
     auto('SISETU03.SEG',0x124ac,72,17,'스타디움으로',align='l',**S); auto('SISETU03.SEG',0x12878,72,17,'오피스로',align='l',**S)
     auto('SISETU03.SEG',0xd050,48,16,'12만 명',**S); auto('SISETU03.SEG',0xd1c0,48,18,'18만 명',**S)
-    auto('SP_EVENT.DAT',0x172c8,56,17,'계약 내용',slant=0,spread=.05); auto('SP_EVENT.DAT',0x17530,56,17,'계약 기간',slant=0,spread=.05); auto('SP_EVENT.DAT',0x17760,56,18,'직원 수',slant=0,spread=.05)
+    auto('SP_EVENT.DAT',0x172c8,56,17,'계약 내용',slant=0,spread=.05); auto('SP_EVENT.DAT',0x17530,56,17,'계약 기간',slant=0,spread=.05); auto('SP_EVENT.DAT',0x17760,56,14,'직원 수',slant=0,spread=.05)
     auto('MEETING.BIN',0x26510,96,84,'컨디션|불만|세일즈 포인트|약점|클럽하우스로',hr=(16,18),align='l',**I)
     GRP[0]='경기'
     P=get('CLUBINFO.BIN',0x9f9c,384,16)

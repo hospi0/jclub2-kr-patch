@@ -51,7 +51,7 @@ KN=re.compile(r'[ぁ-んァ-ヶーｦ-ﾟ・･ .Ａ-Ｚ一-龥Α-Ωа-яЁ-Я�
 def name(s,mx):
     """명단 이름 → 한글(바이트 ≤mx)"""
     t=s.strip(' ・･')
-    if len(t)<2: return None
+    if len(t)<2: return ONE.get(t) or tr.SURN.get(t)
     if t in tr.EX: return tr.EX[t]
     if ' ' in t and t.count(' ')==1:
         a,b=t.split(' ')
@@ -73,6 +73,13 @@ def field(d,a,lim=15):
     try: s=d[a:e].decode('cp932')
     except: return None
     return s if KN.fullmatch(s) and len(s)>1 else None
+ONE={'狼':'늑대'}
+def one(d,a):
+    """한 글자 성(窪·林·堀…) — field() 는 두 글자부터라 따로"""
+    if d[a+2]: return None
+    try: s=d[a:a+2].decode('cp932')
+    except UnicodeDecodeError: return None
+    return s if s in ONE or s in tr.SURN else None
 def rosters(f,d):
     """이름 레코드 {위치:(원문,용량)}"""
     o={}
@@ -84,7 +91,7 @@ def rosters(f,d):
     if f=='LV_NAME.BIN':
         i=0x13b14-(0x13b14//20)*20
         for a in range(i,len(d)-20,20):
-            s=field(d,a+4,17)
+            s=field(d,a+4,17) or one(d,a+4)
             if s: o[a+4]=(s,15)
         return o
     A=[(a,s) for ff,a,n,s,_ in NS if ff==f]
